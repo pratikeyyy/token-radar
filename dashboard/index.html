@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Radar — the next token launches, ranked</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <h1>Token Radar</h1>
+    <p class="tag">The next token launches, ranked — every pre-token protocol, scored on one sealed snapshot.</p>
+    <p class="meta" id="meta">Loading…</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="stats" id="stats" aria-label="Board summary"></section>
+
+  <nav class="tabs" aria-label="Views">
+    <button id="tab-board" class="tab active" type="button">Board</button>
+    <button id="tab-live" class="tab" type="button">Live tokens</button>
+    <button id="tab-model" class="tab" type="button">The model</button>
+  </nav>
+
+  <section id="view-board">
+    <form class="filters" id="filters">
+      <label>Search <input id="q" type="search" placeholder="protocol name or slug" autocomplete="off"></label>
+      <label>Category <select id="category"><option value="">All categories</option></select></label>
+      <label>Chain <select id="chain"><option value="">All chains</option></select></label>
+      <label>Min TVL <select id="mintvl">
+        <option value="0">Any</option>
+        <option value="10000000">$10M+</option>
+        <option value="100000000">$100M+</option>
+        <option value="500000000">$500M+</option>
+        <option value="1000000000">$1B+</option>
+      </select></label>
+      <label class="check"><input id="watchonly" type="checkbox"> Watchlist only</label>
+      <label>Sort <select id="sort">
+        <option value="implied">Implied value</option>
+        <option value="tvl">TVL</option>
+        <option value="growth">7-day change</option>
+        <option value="age">Youngest first</option>
+        <option value="name">Name A–Z</option>
+      </select></label>
+    </form>
+    <p class="count" id="count"></p>
+    <section id="detail" class="detail" hidden></section>
+    <div class="tablewrap">
+      <table id="board">
+        <thead><tr>
+          <th class="num">#</th><th>Protocol</th><th>Category</th><th>Chains</th>
+          <th class="num">TVL</th><th class="num">7-day</th><th class="num">Age</th><th class="num">Implied value</th>
+        </tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <p class="hint">Select a row to see how its value is scored and how to farm it.</p>
+  </section>
+
+  <section id="view-live" hidden>
+    <p class="lede">Protocols that already have a token, by market cap. The market's own value — the board's implied values are scored against this scale.</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Protocol</th><th>Category</th><th class="num">TVL</th><th class="num">Market cap</th><th class="num">Mcap / TVL</th><th class="num">7-day</th></tr></thead>
+        <tbody id="live-rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="view-model" hidden>
+    <h2>How a row is scored</h2>
+    <p>One function scores every protocol, from the snapshot's own figures only. No name is ever special-cased.</p>
+    <ol class="modelsteps">
+      <li><strong>Base.</strong> TVL × 0.30. A token's launch value tracks the capital already locked in the protocol.</li>
+      <li><strong>Growth.</strong> The 7-day TVL change, clamped to −60%…+120%, times 0.6. A protocol growing fast is worth more at launch; a shrinking one less.</li>
+      <li><strong>Maturity.</strong> An inverted U over age: 0.70 at launch, rising to 1.00 by day 90, holding 1.00 to day 1095, then fading toward 0.85 — a protocol that has gone three years without a token is less likely to launch one. Unknown age: 0.85.</li>
+      <li><strong>Chains.</strong> 1 + 0.02 per extra chain, capped at 1.20. Multi-chain distribution raises a launch's value.</li>
+      <li><strong>Category.</strong> 1.10 for Dexs, Lending, Derivatives, CDP and Perpetuals; 1.05 for RWA, Stablecoins, Risk Curators and Onchain Capital Allocators; 1.00 otherwise — launch precedent by category.</li>
+    </ol>
+    <h2>What counts as a candidate</h2>
+    <p>A protocol counts only when it has no token (no market cap, no CoinGecko id, no symbol) and is not a wrapped, staked, restaked or bridged product, an exchange product, a versioned pool, or a CEX. Wrapped Bitcoin, staked ETH and bridge contracts hold billions of TVL and will never launch a token of their own — so they are not on this board at all. The watchlist is the floor: all 40 of its protocols are covered, and the board adds every other candidate below the floor.</p>
+    <h2>What the farm plan is</h2>
+    <p>Every row carries six steps: a fresh wallet, one qualifying position sized to the protocol's TVL, one qualifying action a week, a hold of 30–60 days, a check of the protocol's own points page before withdrawing, and a farm log. A step never asks for a fee to claim, and no step is a promise that a token will launch.</p>
+    <p class="fine" id="model-meta"></p>
+  </section>
+</main>
+
+<footer class="wrap fine">
+  <p id="foot">Token Radar</p>
+</footer>
+<script src="../data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
